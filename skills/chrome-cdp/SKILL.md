@@ -26,16 +26,7 @@ scripts/cdp.mjs doctor
 
 Run this before browser work if the current Chrome CDP state is unknown. If it reports `No DevToolsActivePort found`, open `chrome://inspect/#remote-debugging` in the real Chrome app, enable remote debugging for that browser session, then rerun `doctor` and `list`.
 
-If `doctor` reports `Connection: failed ... EPERM: operation not permitted, open '.../DevToolsActivePort'`, the port file exists but macOS privacy protection blocks the agent from reading it. Chrome can read its own data directory, so open the file in Chrome and use the two lines:
-
-```bash
-open -a "Google Chrome" "file://$HOME/Library/Application%20Support/Google/Chrome/DevToolsActivePort"
-# The tab shows two lines: <port> and /devtools/browser/<uuid>. Ask the owner to paste them.
-export CDP_WS_URL=ws://127.0.0.1:<port>/devtools/browser/<uuid>
-scripts/cdp.mjs doctor   # expect: Connection: ok (N page target(s))
-```
-
-The port and UUID change when Chrome restarts. AppleScript cannot read the tab unless "Allow JavaScript from Apple Events" is on, so the owner pastes the lines.
+If `doctor` reports `Connection: failed ... EPERM: operation not permitted, open '.../DevToolsActivePort'`, the port file exists but macOS privacy protection blocks the agent from reading it. Get the browser WebSocket URL another way, then run `export CDP_WS_URL=ws://127.0.0.1:<port>/devtools/browser/<uuid>` and rerun `doctor`. Where the `dev-browser` skill is installed, its section "Connect to the owner's main Chrome (macOS)" owns that procedure.
 
 If `doctor` reports `Local debug port 127.0.0.1:9222: http-no-json (HTTP 404)`, Chrome is in the Chrome 144+ auto-connect UI mode, but this is **not** a usable raw-CDP endpoint for `cdp.mjs`: `/json/version` returns 404 and no `DevToolsActivePort` file exists. Do not run `list`, `open`, or page commands in that state. For this skill, raw CDP needs either a `DevToolsActivePort` file or an explicit `CDP_WS_URL=ws://host:port/devtools/browser/<id>`.
 
